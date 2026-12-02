@@ -132,10 +132,33 @@
 .admin-user-actions, .admin-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 .admin-user-actions { grid-column: 1 / -1 }
 .admin-user-actions button, .admin-recovery-open.secondary { padding-inline: 8px; font-size: .8125rem }
+.admin-list[data-recovery] .admin-user {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-block: var(--space-3);
+}
+.admin-recovery-open.secondary { justify-self: end; padding-inline: 12px }
 .admin-recovery-open svg { flex: none }
-.admin-reset { display: grid; gap: 10px; overflow-wrap: anywhere }
+.admin-reset { display: grid; gap: var(--space-3); overflow-wrap: anywhere }
 .admin-reset h2, .admin-reset p { margin: 0 }
-.admin-reset > button { justify-self: start }
+.admin-reset h2 { min-block-size: 44px }
+.admin-reset-identity {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--inset-surface);
+}
+.admin-reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--line);
+}
 .admin-reset input { min-inline-size: 0; inline-size: 100% }
 .admin-pages { justify-content: space-between; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line) }
 @media (hover: hover) {
@@ -144,5 +167,4 @@
 }
 @media (width < 380px) {
   .admin-views > button { grid-template-columns: auto minmax(0, max-content) auto; gap: 3px; font-size: .8125rem }
-  .admin-recovery-open.secondary { grid-column: 1 / -1; justify-self: start; margin-inline-start: 50px }
 }

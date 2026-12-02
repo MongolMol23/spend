@@ -174,7 +174,7 @@ function AccountQueue() {
       </div>
       {visible.length === 0 && <p className="empty-state">{t(!query && recoveryView ? 'adminRecoveryEmpty'
         : !query && activeStatus === 'pending' ? 'adminQueueEmpty' : 'noItems')}</p>}
-      <ul className="ledger admin-list">
+      <ul className="ledger admin-list" data-recovery={recoveryView || undefined}>
         {visible.map(row => {
           const name = row.display_name ?? row.username ?? row.email
           const identity = <span className="admin-user-identity">
@@ -238,18 +238,21 @@ function AccountQueue() {
       onClose={() => { setManagedId(undefined); setResetLink(undefined); setNotice(undefined) }}>
       <section className="panel admin-reset">
         <h2 id="admin-reset-title">{t('adminManageRecovery')}</h2>
-        <strong><bdi>{managedName}</bdi></strong>
-        {managed.email && managed.email !== managedName && <small><bdi dir="ltr">{managed.email}</bdi></small>}
+        <div className="admin-reset-identity">
+          <strong><bdi>{managedName}</bdi></strong>
+          {managed.email && managed.email !== managedName && <small><bdi dir="ltr">{managed.email}</bdi></small>}
+        </div>
         <p>{t('manualRecoveryShareHint')}</p>
-        {resetLink?.id === managed.id ? <>
-          <input aria-label={t('manualRecoveryLink')} dir="ltr" readOnly value={resetLink.url} onFocus={event => event.currentTarget.select()} />
-          <div className="admin-user-actions">
+        {resetLink?.id === managed.id &&
+          <input aria-label={t('manualRecoveryLink')} dir="ltr" readOnly value={resetLink.url} onFocus={event => event.currentTarget.select()} />}
+        <div className="admin-reset-actions">
+          {resetLink?.id === managed.id ? <>
             <button type="button" className="primary" onClick={() => void copyResetLink(resetLink.url)}>{t('manualRecoveryCopy')}</button>
             <button type="button" className="secondary" disabled={busy} aria-busy={pending?.action === 'shared'}
               onClick={() => void act(managed, 'shared')}>{t('manualRecoveryShared')}</button>
-          </div>
-        </> : <button type="button" className="primary" disabled={busy} aria-busy={pending?.action === 'reset'}
-          onClick={() => void act(managed, 'reset')}>{t('manualRecoveryGenerate')}</button>}
+          </> : <button type="button" className="primary" disabled={busy} aria-busy={pending?.action === 'reset'}
+            onClick={() => void act(managed, 'reset')}>{t('manualRecoveryGenerate')}</button>}
+        </div>
         {notice && <Toast kind={notice === 'accountError' ? 'error' : 'success'} message={t(notice)} />}
       </section>
     </LedgerEditor>}
