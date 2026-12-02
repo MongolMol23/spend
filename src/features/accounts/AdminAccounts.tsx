@@ -34,7 +34,7 @@ export function AdminAccounts() {
     return () => listener?.data.subscription.unsubscribe()
   }, [])
 
-  return <main className="shell admin-page" id="main" tabIndex={-1} data-page-swipe-scope>
+  return <main className="shell admin-page" id="main" tabIndex={-1}>
     <FeatureHeading title={t('adminAccounts')} icon={ShieldCheck} accent="lavender" />
     {userId === undefined ? <p role="status">{t('loading')}</p>
       : userId ? <AccountQueue key={userId} /> : <p>{t('adminAccessRequired')}</p>}

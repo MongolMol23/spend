@@ -69,7 +69,7 @@ export function useNavigationSwipe(header: RefObject<HTMLDivElement | null>, ena
       const links = localNav ?? nav
       const limit = localNav ?? more
       if (event.touches.length !== 1 || !(target instanceof Element) || !main
-        || !(main.contains(target) || target === document.body || target === document.documentElement || target.id === 'root')
+        || !(main.contains(target) || scope?.contains(main) || target === document.body || target === document.documentElement || target.id === 'root')
         || (target.closest(excluded) && !target.closest('button[data-swipe-control]'))
         || !links || !limit?.getClientRects().length || document.querySelector('dialog[open]')
         || (localNav?.hasAttribute('data-compact-swipe') && !more?.getClientRects().length)

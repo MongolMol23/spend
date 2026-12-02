@@ -1,3 +1,11 @@
+.admin-workspace {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  touch-action: pan-y pinch-zoom;
+}
+.admin-workspace > .admin-page { flex: 1 }
+
 .site-nav.admin-views > a {
   display: grid;
   grid-template-columns: auto minmax(0, max-content) auto;
@@ -30,7 +38,6 @@
   gap: 8px;
   align-items: center;
 }
-.admin-views, .admin-directory { touch-action: pan-y pinch-zoom }
 .admin-search { position: relative; min-inline-size: 0 }
 .admin-search:only-child { grid-column: 1 / -1 }
 .admin-search svg {

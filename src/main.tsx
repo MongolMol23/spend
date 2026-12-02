@@ -35,7 +35,7 @@ void i18n.use(initReactI18next).init({
       <div id="toast-region" />
       <Routes>
         <Route path="/account/:mode?" element={<Account />} />
-        <Route path="/admin" element={<><AppHeader admin /><AdminAccounts /></>} />
+        <Route path="/admin" element={<div className="admin-workspace" data-page-swipe-scope><AppHeader admin /><AdminAccounts /></div>} />
         <Route element={<><AppHeader /><Outlet /></>}>
           <Route path="/connections" element={<Connections />} />
           <Route path="/purchases" element={<Purchases />} />
