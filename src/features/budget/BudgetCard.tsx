@@ -43,6 +43,7 @@ export function BudgetCard({ client }: { client: PurchaseClient }) {
   })
   const data = budget.data
   const progress = data ? budgetProgress(data) : undefined
+  const finished = progress?.days === 0
   const today = data?.today ?? ledgerToday()
   const maxEnd = shiftLedgerDay(!restart && progress?.days && data ? data.starts_on : today, 365)
   const warning = !progress ? undefined
@@ -50,6 +51,14 @@ export function BudgetCard({ client }: { client: PurchaseClient }) {
     : progress.days && progress.balance === 0 ? 'budgetUsedUp'
     : progress.days && data && data.today_minor > progress.allowance ? 'budgetOverToday'
     : undefined
+
+  function openEditor() {
+    setInvalid(false)
+    setRestart(false)
+    save.reset()
+    setEndDate(data && progress?.days ? data.ends_on : shiftLedgerDay(today, 9))
+    setEditing(true)
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -68,41 +77,54 @@ export function BudgetCard({ client }: { client: PurchaseClient }) {
   return <section className="panel budget-card" aria-labelledby="budget-title">
     <div className="row budget-heading">
       <h2 id="budget-title" className="section-heading"><span className="icon-tile" aria-hidden="true"><Wallet size={19} /></span>{t('budgetTitle')}</h2>
-      {budget.isSuccess && <button type="button" className="secondary" onClick={() => {
-        setInvalid(false)
-        setRestart(false)
-        save.reset()
-        setEndDate(data && progress?.days ? data.ends_on : shiftLedgerDay(today, 9))
-        setEditing(true)
-      }}>{t(progress?.days ? 'budgetEdit' : 'budgetStart')}</button>}
+      {finished && <span className="budget-finished-status">{t('budgetFinished')}</span>}
+      {budget.isSuccess && !finished && <button type="button" className="secondary" onClick={openEditor}>
+        {t(progress?.days ? 'budgetEdit' : 'budgetStart')}
+      </button>}
     </div>
     {budget.isPending && <p className="loading-state" role="status">{t('loading')}</p>}
     {budget.isError && <button type="button" className="secondary" disabled={budget.isFetching}
       aria-busy={budget.isFetching} onClick={() => void budget.refetch()}>{t('retry')}</button>}
     {data === null && <p className="muted">{t('budgetIntro')}</p>}
-    {data && progress && <>
+    {data && progress && progress.days > 0 && <>
       <p className="budget-pace muted">
         <span>{t('budgetAmount')} <Amount value={data.amount_minor / 100} /></span>
         <span>{t('budgetUntil')} <time dateTime={data.ends_on}>{date.format(new Date(data.ends_on))}</time></span>
       </p>
       <dl className="budget-figures">
-        {progress.days > 0 && <div><dt>{t('budgetToday')}</dt><dd><Amount value={progress.available / 100} /></dd></div>}
+        <div><dt>{t('budgetToday')}</dt><dd><Amount value={progress.available / 100} /></dd></div>
         <div><dt>{t('budgetBalance')}</dt><dd><Amount value={progress.balance / 100} /></dd></div>
         <div><dt>{t('budgetSpent')}</dt><dd><Amount value={data.spent_minor / 100} /></dd></div>
       </dl>
-      {progress.days > 0 && <p className="budget-pace">
+      <p className="budget-pace">
         {t('budgetDaysLeft', { days: progress.days.toLocaleString(i18n.language === 'ar' ? 'ar-EG' : 'en-EG') })}
-      </p>}
+      </p>
       {warning && <p className="budget-warning" role="status">
         {warning === 'budgetOverToday'
           ? t('budgetOverTodayAmount', { amount: money.format((data.today_minor - progress.allowance) / 100) })
           : t(warning)}
       </p>}
-      {progress.days === 0 && <div className="budget-finished">
-        <p>{t(progress.balance > 0 ? 'budgetSaveLeftover' : 'budgetFinished')}</p>
-        {progress.balance > 0 && <Link className="secondary" to="/savings">{t('savingsViewGoals')}</Link>}
-      </div>}
     </>}
+    {data && progress && finished && <div className="budget-finished">
+      <dl className="budget-finished-summary">
+        <div className="budget-finished-balance" data-over={progress.balance < 0}>
+          <dt>{t(progress.balance < 0 ? 'budgetExceededBy' : 'budgetBalance')}</dt>
+          <dd><Amount value={Math.abs(progress.balance) / 100} /></dd>
+        </div>
+        <div className="budget-finished-spent">
+          <dt>{t('budgetFinalSpent')}</dt>
+          <dd><Amount value={data.spent_minor / 100} /></dd>
+        </div>
+      </dl>
+      <p className="budget-pace muted budget-finished-meta">
+        <span>{t('budgetAmount')} <Amount value={data.amount_minor / 100} /></span>
+        <span>{t('budgetEndedOn')} <time dateTime={data.ends_on}>{date.format(new Date(data.ends_on))}</time></span>
+      </p>
+      <div className="budget-finished-actions">
+        {budget.isSuccess && <button type="button" className="primary" onClick={openEditor}>{t('budgetStartNew')}</button>}
+        {progress.balance > 0 && <Link className="secondary" to="/savings">{t('savingsViewGoals')}</Link>}
+      </div>
+    </div>}
     {editing && <LedgerEditor titleId="budget-edit-title" busy={save.isPending} onClose={() => setEditing(false)}>
       <section className="panel">
         <h2 id="budget-edit-title">{t(restart ? 'budgetRestartTitle' : progress?.days ? 'budgetEdit' : 'budgetStart')}</h2>

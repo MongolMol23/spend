@@ -14,7 +14,40 @@
 .budget-figures > div:first-child { background: var(--amber-surface) }
 .budget-figures dt { font-size: .875rem }
 .budget-figures dd { margin: 3px 0 0; font-size: 1.2rem; font-weight: 850; overflow-wrap: anywhere }
-.budget-pace, .budget-finished { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px }
+.budget-pace { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px }
+.budget-finished { display: grid; gap: var(--space-2) }
+.budget-finished-status {
+  padding: 3px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: .8125rem;
+  font-weight: 750;
+}
+.budget-finished-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border: var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.budget-finished-summary > div { flex: 1 1 100px; min-inline-size: 0 }
+.budget-finished-summary .budget-finished-balance { flex: 2 1 140px }
+.budget-finished-summary dt { font-size: .875rem }
+.budget-finished-summary dd { margin: 0; font-weight: 850; overflow-wrap: anywhere }
+.budget-finished-balance dd { font-size: 1.5rem }
+.budget-finished-balance[data-over="true"] {
+  padding-inline-start: 8px;
+  border-inline-start: 4px solid var(--orange);
+}
+.budget-finished-meta { margin: 0; font-size: .8125rem }
+.budget-finished-actions { display: flex; flex-wrap: wrap; gap: var(--space-2) }
+.budget-finished-actions > * { flex: 1 1 auto; justify-content: center }
 .budget-warning { padding: var(--space-2); border: var(--stroke); border-radius: var(--radius-sm); background: var(--peach-surface) }
 .budget-form, .budget-form label, .budget-date-field { display: grid; gap: var(--space-2) }
 .budget-form input[name="amount"] { inline-size: 100% }

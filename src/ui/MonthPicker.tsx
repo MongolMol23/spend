@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { ledgerToday } from '../data/calendar'
 import './history.css'
 
-export function MonthPicker({ value, onChange, iconOnly = false }: {
-  value: string; onChange: (month: string) => void; iconOnly?: boolean
+export function MonthPicker({ value, onChange, iconOnly = false, label }: {
+  value: string; onChange: (month: string) => void; iconOnly?: boolean; label?: string
 }) {
   const { t, i18n } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -17,7 +17,8 @@ export function MonthPicker({ value, onChange, iconOnly = false }: {
   const monthName = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
   const current = ledgerToday().slice(0, 7)
   const selected = format.format(new Date(value + '-01'))
-  const label = t('purchaseMonth') + ' · ' + selected
+  const fieldLabel = label ?? t('purchaseMonth')
+  const triggerLabel = fieldLabel + ' · ' + selected
 
   function choose(month: string) {
     onChange(month)
@@ -25,9 +26,9 @@ export function MonthPicker({ value, onChange, iconOnly = false }: {
   }
 
   return <div className="month-picker">
-    {!iconOnly && <span className="month-picker-label">{t('purchaseMonth')}</span>}
+    {!iconOnly && <span className="month-picker-label">{fieldLabel}</span>}
     <button type="button" className="secondary month-picker-trigger" aria-haspopup="dialog"
-      aria-label={label} title={iconOnly ? label : undefined}
+      aria-label={triggerLabel} title={iconOnly ? triggerLabel : undefined}
       data-icon-only={iconOnly || undefined} data-filtered={iconOnly && value !== current ? true : undefined}
       onClick={() => { setYear(value.slice(0, 4)); dialog.current?.showModal() }}>
       {!iconOnly && selected}<CalendarDays size={18} aria-hidden="true" />

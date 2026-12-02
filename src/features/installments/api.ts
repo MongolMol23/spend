@@ -13,6 +13,27 @@ export const scheduleLimit = 120
 const amount = z.string().transform(toMinorUnits).pipe(z.number())
 const date = z.iso.date().refine(value => !value.startsWith('0000'))
 export const scheduleEntry = z.object({ due_on: date, amount_minor: z.number().int().positive() })
+
+export function monthlyInstallmentSchedule(total: number, start: string, end: string) {
+  const monthIndex = (month: string) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1
+  if (![start, end].every(month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && !month.startsWith('0000'))) return []
+  const first = monthIndex(start)
+  const count = monthIndex(end) - first + 1
+  if (count < 1 || count > scheduleLimit || !Number.isSafeInteger(total) || total < count) return []
+
+  const amount = Math.floor(total / count)
+  const remainder = total % count
+  return Array.from({ length: count }, (_, index) => {
+    const month = first + index
+    const date = new Date(0)
+    date.setUTCFullYear(Math.floor(month / 12), month % 12 + 1, 0)
+    return {
+      due_on: date.toISOString().slice(0, 10),
+      amount_minor: amount + Number(index >= count - remainder),
+    }
+  })
+}
+
 export const planInput = z.object({
   name: z.string().trim().min(1).max(120),
   total: amount,

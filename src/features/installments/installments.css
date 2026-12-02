@@ -26,10 +26,32 @@
   margin-block-start: 4px;
 }
 
-.installment-list .debt-avatar,
-.installment-detail .debt-avatar,
-.installment-detail .installment-balance {
+.installment-list .debt-avatar {
   background: var(--amber-panel);
+}
+
+.installment-detail .debt-back,
+.installment-detail .installment-icon-action {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+}
+
+.installment-detail .installment-balance {
+  gap: 8px;
+  padding: clamp(12px, 3vw, 18px);
+}
+
+.installment-balance .debt-detail-totals {
+  gap: 10px;
+  margin: 4px 0 0;
+}
+
+.installment-balance .debt-detail-totals > div + div {
+  padding-inline-start: 10px;
 }
 
 .installment-first-plan .primary,
@@ -45,23 +67,35 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
+  gap: 10px;
+  margin-block-start: var(--space-3);
+  padding: 12px;
   border: var(--stroke);
-  border-inline-start-width: 4px;
   border-radius: var(--radius-sm);
   background: var(--inset-surface);
 }
 
-.installment-next-meta {
+.installment-next-info {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-block-start: 4px;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.installment-next-info .icon-tile { --icon-fill: var(--yellow) }
+.installment-next-meta h3, .installment-filter h3 {
+  margin: 0;
+  font-size: 1rem;
 }
 
 .installment-next time {
   color: var(--muted);
+  font-size: .8125rem;
+}
+
+@media (width < 520px) {
+  .installment-next .primary { flex-basis: 100% }
 }
 
 .installment-schedule,
@@ -81,29 +115,80 @@
   justify-self: start;
 }
 
+.installment-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 10px;
+}
+
+.installment-preview {
+  padding: 12px;
+  border: var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.installment-preview-totals,
+.installment-preview-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.installment-preview-totals { margin: 0 }
+.installment-preview-totals dt { font-size: .875rem }
+.installment-preview-totals dd { margin: 0; font-weight: 800 }
+.installment-preview details { margin-block-start: 10px; border-block-start: 1px solid var(--line) }
+.installment-preview summary { padding-block-start: 8px; cursor: pointer }
+.installment-preview-list { margin: 8px 0 0; padding: 0; list-style: none }
+.installment-preview-list li { padding-block: 5px }
+
 .installment-filter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  margin-block: 16px;
+  margin-block: var(--space-4) var(--space-2);
 }
 
-.installment-dues > li {
+.installment-filter .select-control { max-inline-size: 100% }
+
+.installment-dues.ledger > li {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
+  align-items: center;
   gap: 8px;
 }
 
-.installment-dues .debt-row {
-  flex-wrap: wrap;
-  gap: 4px 12px;
+.installment-dues.ledger > li:last-child { border-block-end: 0 }
+.installment-due-status { inline-size: 32px; block-size: 32px; --icon-fill: var(--lavender) }
+.installment-due-status[data-state="installmentPaid"] { --icon-fill: var(--mint) }
+.installment-due-status[data-state="installmentOverdue"] { --icon-fill: var(--danger-surface) }
+
+.installment-due-copy,
+.installment-due-amount {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.installment-due-amount { text-align: end }
+.installment-due-amount .amount, .installment-next-amount .amount { white-space: normal; overflow-wrap: anywhere }
+.installment-due-copy small, .installment-due-amount small { color: var(--muted); font-size: .75rem }
+
+.installment-detail .installment-plan-actions {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+.installment-plan-actions > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.installment-dues > li > button {
-  justify-self: start;
-}
-
-.installment-detail > h2,
 .installment-history bdi {
   overflow-wrap: anywhere;
 }
