@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../../data/supabase'
 import type { Database } from '../../data/database.types'
 import { Toast } from '../../ui/Toast'
@@ -33,7 +34,7 @@ export function AdminAccounts() {
     return () => listener?.data.subscription.unsubscribe()
   }, [])
 
-  return <main className="shell admin-page" id="main" tabIndex={-1}>
+  return <main className="shell admin-page" id="main" tabIndex={-1} data-page-swipe-scope>
     <FeatureHeading title={t('adminAccounts')} icon={ShieldCheck} accent="lavender" />
     {userId === undefined ? <p role="status">{t('loading')}</p>
       : userId ? <AccountQueue key={userId} /> : <p>{t('adminAccessRequired')}</p>}
@@ -48,7 +49,9 @@ function AccountQueue() {
   const [status, setStatus] = useState<string>()
   const [filterOpen, setFilterOpen] = useState(false)
   const [detailsId, setDetailsId] = useState<string>()
-  const [recoveryView, setRecoveryView] = useState(false)
+  const [params] = useSearchParams()
+  const recoveryView = params.get('tab') === 'recovery'
+  const [previousView, setPreviousView] = useState(recoveryView)
   const [managedId, setManagedId] = useState<string>()
   const [page, setPage] = useState(0)
   const [pending, setPending] = useState<{ id: string; action: string }>()
@@ -56,6 +59,12 @@ function AccountQueue() {
   const [notice, setNotice] = useState<Label>()
   const [requests, setRequests] = useState<string[]>([])
   const [resetLink, setResetLink] = useState<{ id: string; url: string }>()
+
+  if (recoveryView !== previousView) {
+    setPreviousView(recoveryView)
+    setSearch('')
+    setPage(0)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -138,24 +147,19 @@ function AccountQueue() {
     }
   }
 
-  function changeView(recovery: boolean) {
-    if (recovery === recoveryView) return
-    setRecoveryView(recovery)
-    setSearch('')
-    setPage(0)
-  }
-
   return <>
-    <div className="site-nav ledger-view-switch admin-views" role="group" aria-label={t('adminAccounts')}>
-      <button type="button" aria-pressed={!recoveryView} onClick={() => changeView(false)}>
+    <nav className="site-nav ledger-view-switch admin-views" aria-label={t('adminAccounts')}
+      data-page-swipe-nav="admin-view" data-page-swipe-replace>
+      <Link to="/admin" replace preventScrollReset aria-current={!recoveryView ? 'page' : undefined}>
         <UsersRound size={18} aria-hidden="true" /><span>{t('adminAllAccounts')}</span>
-      </button>
-      <button type="button" aria-pressed={recoveryView} onClick={() => changeView(true)}>
+      </Link>
+      <Link to="/admin?tab=recovery" replace preventScrollReset aria-current={recoveryView ? 'page' : undefined}>
         <KeyRound size={18} aria-hidden="true" /><span>{t('manualRecoveryQueue')}</span>
         {requests.length > 0 && <strong>{number.format(requests.length)}</strong>}
-      </button>
-    </div>
-    <section className="panel admin-directory" aria-label={t(recoveryView ? 'manualRecoveryQueue' : 'adminDirectory')}>
+      </Link>
+    </nav>
+    <section className="panel admin-directory" data-page-swipe-panel="admin-view"
+      aria-label={t(recoveryView ? 'manualRecoveryQueue' : 'adminDirectory')}>
       <div className="admin-directory-header">
         <div className="admin-search">
           <Search size={17} aria-hidden="true" />
@@ -189,7 +193,7 @@ function AccountQueue() {
             {recoveryView ? <>{identity}<button type="button" className="secondary admin-recovery-open" aria-haspopup="dialog"
               onClick={() => { setNotice(undefined); setResetLink(undefined); setManagedId(row.id) }}>
               <KeyRound size={16} aria-hidden="true" />{t('adminReviewRequest')}
-            </button></> : <button type="button" className="admin-account-row" aria-haspopup="dialog" onClick={() => setDetailsId(row.id)}>
+            </button></> : <button type="button" className="admin-account-row" data-swipe-control aria-haspopup="dialog" onClick={() => setDetailsId(row.id)}>
               {identity}<AccountStatus status={row.status} /><ChevronRight size={16} aria-hidden="true" />
             </button>}
             {!recoveryView && row.status === 'pending' && <div className="admin-user-actions">

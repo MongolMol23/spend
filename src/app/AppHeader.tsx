@@ -22,7 +22,7 @@ export function AppHeader({ admin = false, authPage = false }: { admin?: boolean
   const [signingOut, setSigningOut] = useState<'header' | 'sidebar'>()
   const [signOutFailed, setSignOutFailed] = useState<'header' | 'sidebar'>()
   const showMemberNavigation = !admin && !authPage
-  useNavigationSwipe(header, showMemberNavigation)
+  useNavigationSwipe(header, showMemberNavigation || admin)
 
   useLayoutEffect(() => {
     const top = header.current

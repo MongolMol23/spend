@@ -35,7 +35,7 @@ export function useNavigationSwipe(header: RefObject<HTMLDivElement | null>, ena
     const headerNav = header.current?.querySelector(':scope > .header-nav')
     const nav = headerNav?.querySelector('.site-nav')
     const more = headerNav?.querySelector('.nav-more')
-    if (!enabled || !nav || !more) return
+    if (!enabled) return
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let start: { id: number; x: number; y: number; main: HTMLElement; surface: HTMLElement; links: Element; group?: string; nested: boolean; horizontal: boolean } | undefined
@@ -71,8 +71,8 @@ export function useNavigationSwipe(header: RefObject<HTMLDivElement | null>, ena
       if (event.touches.length !== 1 || !(target instanceof Element) || !main
         || !(main.contains(target) || target === document.body || target === document.documentElement || target.id === 'root')
         || (target.closest(excluded) && !target.closest('button[data-swipe-control]'))
-        || !limit.getClientRects().length || document.querySelector('dialog[open]')
-        || (localNav?.hasAttribute('data-compact-swipe') && !more.getClientRects().length)
+        || !links || !limit?.getClientRects().length || document.querySelector('dialog[open]')
+        || (localNav?.hasAttribute('data-compact-swipe') && !more?.getClientRects().length)
         || touch.clientX < 18 || touch.clientX > window.innerWidth - 18
         || !links.querySelector('a[aria-current]')?.getClientRects().length) return
 
