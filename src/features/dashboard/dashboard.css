@@ -8,8 +8,8 @@
   padding: clamp(12px, 2vw, 22px);
   --panel-fill: var(--amber-surface);
 }
-.metric:nth-child(2) { --panel-fill: var(--mint-surface) }
-.metric:nth-child(3) { --panel-fill: var(--peach-surface) }
+.metric[data-metric="owed"] { --panel-fill: var(--mint-surface) }
+.metric[data-metric="owe"] { --panel-fill: var(--peach-surface) }
 .metric-label { font-weight: 700; line-height: 1.25 }
 .metric strong { grid-column: 1 / -1; font-size: clamp(1.3rem, 3.2vw, 2.55rem); font-weight: var(--weight-display); line-height: 1.2 }
 :lang(en) .metric strong { letter-spacing: -.045em }

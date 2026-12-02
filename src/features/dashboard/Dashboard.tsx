@@ -25,11 +25,11 @@ export function Dashboard({ ledger, debts }: { ledger: DashboardPurchases; debts
   const due = debts?.due_id && debts.due_on && debts.due_minor !== null ? debts : undefined
   const metrics = [['spending', monthlyTotal, Wallet, '/purchases']] as const
   const balances = debts ? [
-    ['owed', Number(debts.owed_minor) / 100, Plus, '/debts?direction=owed'],
     ['owe', Number(debts.owe_minor) / 100, Minus, '/debts'],
+    ['owed', Number(debts.owed_minor) / 100, Plus, '/debts?direction=owed'],
   ] as const : []
   return <>
-    <div className={debts ? 'metrics' : 'metrics metrics-personal'}>{[...metrics, ...balances].map(([label, value, Icon, to]) => <Link className="metric panel" key={label} to={to}>
+    <div className={debts ? 'metrics' : 'metrics metrics-personal'}>{[...metrics, ...balances].map(([label, value, Icon, to]) => <Link className="metric panel" data-metric={label} key={label} to={to}>
       <span className="icon-tile" aria-hidden="true"><Icon size={18} /></span>
       <span className="metric-label">{t(label)}</span>
       <strong><Amount value={value} /></strong>
