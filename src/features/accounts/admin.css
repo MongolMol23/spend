@@ -91,6 +91,7 @@
   overflow-wrap: anywhere;
 }
 .admin-account-row:dir(rtl) > svg { scale: -1 1 }
+.admin-status-panel h2, .admin-details-panel h2, .admin-reset h2 { min-block-size: 44px }
 .admin-status-panel h2, .admin-details-panel h2 { margin-block: 0 14px }
 .admin-status-options { display: grid; gap: 5px }
 .admin-status-options button {
@@ -141,7 +142,6 @@
 .admin-recovery-open svg { flex: none }
 .admin-reset { display: grid; gap: var(--space-3); overflow-wrap: anywhere }
 .admin-reset h2, .admin-reset p { margin: 0 }
-.admin-reset h2 { min-block-size: 44px }
 .admin-reset-identity {
   display: grid;
   gap: 4px;
