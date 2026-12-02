@@ -4,7 +4,7 @@ import { supabase } from '../../data/supabase'
 import type { Database } from '../../data/database.types'
 import { Toast } from '../../ui/Toast'
 import type { Label } from '../../i18n/locales'
-import { Check, Clock3, Search, ShieldCheck, UsersRound, X } from 'lucide-react'
+import { Check, ChevronDown, Clock3, KeyRound, Search, ShieldCheck, UsersRound, X } from 'lucide-react'
 import { FeatureHeading } from '../../ui/FeatureHeading'
 import './admin.css'
 
@@ -122,45 +122,46 @@ function AccountQueue() {
     }
   }
 
-  return <>
+  return <section className="panel admin-directory">
+    <div className="admin-directory-header">
+      <h2>{t('adminDirectory')}</h2>
+      <div className="admin-search">
+        <Search size={17} aria-hidden="true" />
+        <input type="search" aria-label={t('adminSearch')} placeholder={t('adminSearch')} value={search}
+          onChange={event => {
+            if (event.target.value.trim() && !search.trim()) setStatus('')
+            setSearch(event.target.value)
+            setPage(0)
+          }} />
+      </div>
+    </div>
     <div className="admin-filters" role="group" aria-label={t('adminStatus')}>
       {filters.map(({ value, label, icon: Icon, accent }) => <button key={value} type="button"
-        className="secondary admin-filter" data-accent={accent} aria-pressed={status === value}
+        className="admin-filter" data-accent={accent} aria-pressed={status === value}
         onClick={() => { setStatus(value); setPage(0) }}>
-        <Icon size={18} aria-hidden="true" /><span>{t(label)}</span>
+        <Icon size={16} aria-hidden="true" /><span>{t(label)}</span>
         <strong>{number.format(value ? rows.filter(row => row.status === value).length : rows.length)}</strong>
       </button>)}
-      <button type="button" className="secondary admin-filter" data-accent="amber" aria-pressed={status === 'recovery'}
-        onClick={() => { setStatus('recovery'); setPage(0) }}>
-        <Clock3 size={18} aria-hidden="true" /><span>{t('manualRecoveryQueue')}</span>
-        <strong>{number.format(requests.length)}</strong>
-      </button>
     </div>
-    <section className="panel admin-directory">
-      <div className="admin-directory-header">
-        <h2>{t('adminDirectory')}</h2>
-        <div className="admin-search">
-          <Search size={17} aria-hidden="true" />
-          <input type="search" aria-label={t('adminSearch')} placeholder={t('adminSearch')} value={search}
-            onChange={event => {
-              if (event.target.value.trim() && !search.trim()) setStatus('')
-              setSearch(event.target.value)
-              setPage(0)
-            }} />
-        </div>
-      </div>
+    <button type="button" className="secondary admin-recovery-filter" aria-pressed={status === 'recovery'}
+      onClick={() => { setStatus('recovery'); setPage(0) }}>
+      <span className="icon-tile" aria-hidden="true"><KeyRound size={17} /></span>
+      <span>{t('manualRecoveryQueue')}</span>
+      <strong>{number.format(requests.length)}</strong>
+    </button>
     {visible.length === 0 && <p className="empty-state">{t(status === 'pending' && !query ? 'adminQueueEmpty' : 'noItems')}</p>}
     <ul className="ledger admin-list">
       {visible.map(row => {
         const name = row.display_name ?? row.username ?? row.email
+        const hasRecovery = row.status === 'approved' && requests.includes(row.id)
+        const expanded = hasRecovery && managedId === row.id
         return <li className="admin-user" data-status={row.status} key={row.id}>
           <div className="admin-user-identity">
             <span className="admin-avatar" aria-hidden="true">{name ? Array.from(name)[0].toLocaleUpperCase() : '?'}</span>
-            <div>
-            <strong><bdi>{name}</bdi></strong>
-            {row.username && <div><bdi>@{row.username}</bdi></div>}
-            <div><bdi>{row.email}</bdi></div>
-            <small>{t('memberSince')} {date.format(new Date(row.created_at))}</small>
+            <div className="admin-user-copy">
+              <strong><bdi>{name}</bdi></strong>
+              {row.username && <small><bdi dir="ltr">@{row.username}</bdi></small>}
+              {row.email && row.email !== name && <small><bdi dir="ltr">{row.email}</bdi></small>}
             </div>
           </div>
           <div className="admin-user-state">
@@ -168,23 +169,29 @@ function AccountQueue() {
               {row.status === 'pending' && <Clock3 size={13} aria-hidden="true" />}
               {t(row.status === 'approved' ? 'adminApproved' : row.status === 'rejected' ? 'adminRejected' : 'adminPendingBadge')}
             </span>
-            {row.reviewed_at && <small>{t('adminReviewed')} {date.format(new Date(row.reviewed_at))}</small>}
+          </div>
+          <div className="admin-user-dates">
+            <small>{t('memberSince')} <time dateTime={row.created_at}>{date.format(new Date(row.created_at))}</time></small>
+            {row.reviewed_at && <small>{t('adminReviewed')} <time dateTime={row.reviewed_at}>{date.format(new Date(row.reviewed_at))}</time></small>}
           </div>
           {row.status === 'pending' && <div className="admin-user-actions">
             <button className="primary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'approved'} onClick={() => void act(row, 'approved')}>{t('adminApprove')}</button>
             <button className="secondary admin-reject" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'rejected'} onClick={() => void act(row, 'rejected')}>{t('adminReject')}</button>
           </div>}
-          {row.status === 'approved' && requests.includes(row.id) && <div className="admin-user-actions">
-            <button type="button" className="secondary" aria-expanded={managedId === row.id}
-              onClick={() => { setResetLink(undefined); setManagedId(managedId === row.id ? undefined : row.id) }}>{t('adminManage')}</button>
+          {hasRecovery && <div className="admin-user-actions">
+            <button type="button" className="secondary admin-recovery-toggle" aria-expanded={expanded}
+              onClick={() => { setResetLink(undefined); setManagedId(expanded ? undefined : row.id) }}>
+              <KeyRound size={16} aria-hidden="true" />{t('adminManageRecovery')}
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
           </div>}
-          {row.status === 'approved' && requests.includes(row.id) && managedId === row.id && <div className="admin-reset">
+          {expanded && <div className="admin-reset">
             <p>{t('manualRecoveryShareHint')}</p>
             {resetLink?.id === row.id ? <>
               <input aria-label={t('manualRecoveryLink')} dir="ltr" readOnly value={resetLink.url} onFocus={event => event.currentTarget.select()} />
               <button type="button" className="secondary" onClick={() => void copyResetLink(resetLink.url)}>{t('manualRecoveryCopy')}</button>
               <button type="button" className="secondary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'shared'} onClick={() => void act(row, 'shared')}>{t('manualRecoveryShared')}</button>
-            </> : <button type="button" className="secondary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'reset'} onClick={() => void act(row, 'reset')}>
+            </> : <button type="button" className="primary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'reset'} onClick={() => void act(row, 'reset')}>
               {t('manualRecoveryGenerate')}
             </button>}
           </div>}
@@ -197,6 +204,5 @@ function AccountQueue() {
     </div>}
     {notice && <Toast kind={notice === 'accountError' ? 'error' : 'success'}
       message={t(notice)} />}
-    </section>
-  </>
+  </section>
 }

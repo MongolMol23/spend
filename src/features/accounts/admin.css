@@ -1,50 +1,82 @@
 .admin-filters {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-block: var(--space-3);
-}
-.admin-filter.secondary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  justify-items: start;
-  gap: 4px 8px;
-  padding: 10px 12px;
-  text-align: start;
-}
-.admin-filter strong { grid-column: 1 / -1; font-size: 1.4rem }
-.admin-filter[data-accent="lavender"] { --filter-color: var(--lavender-panel) }
-.admin-filter[data-accent="amber"] { --filter-color: var(--amber-panel) }
-.admin-filter[data-accent="mint"] { --filter-color: var(--mint-panel) }
-.admin-filter[data-accent="peach"] { --filter-color: var(--peach-panel) }
-.admin-filter.secondary[aria-pressed="true"] { background: var(--filter-color); color: var(--text) }
-@media (hover: hover) {
-  .admin-filters .admin-filter.secondary:hover { background: var(--filter-color); color: var(--text) }
-  .admin-user-actions .admin-reject.secondary:hover:not(:disabled) { background: var(--peach-panel); color: var(--ink) }
-}
-.admin-directory-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block-end: 16px; border-block-end: var(--stroke) }
-.admin-directory-header h2 { margin: 0; font-size: 1.25rem }
-.admin-search { position: relative; flex: 1 1 250px; max-inline-size: 400px }
-.admin-search svg { position: absolute; inset-inline-start: 12px; inset-block-start: 50%; translate: 0 -50%; pointer-events: none }
-.admin-search input[type="search"] { inline-size: 100%; min-inline-size: 0; padding-inline-start: 38px; background: var(--inset-surface) }
-.admin-list { margin-block: var(--space-2) 0 }
-.admin-list .admin-user {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(115px, .32fr) minmax(220px, auto);
-  align-items: center;
-  gap: var(--space-2);
-  overflow-wrap: anywhere;
-}
-.admin-list .admin-user[data-status="pending"] {
-  padding: 12px;
-  margin-block: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-block: var(--space-2);
   border: var(--stroke);
   border-radius: var(--radius-sm);
   background: var(--inset-surface);
 }
+.admin-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: start;
+  font-size: .875rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.admin-filter svg { flex: none }
+.admin-filter strong, .admin-recovery-filter strong {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline: 6px;
+  min-inline-size: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.admin-filter[data-accent="lavender"] { --filter-color: var(--lavender) }
+.admin-filter[data-accent="amber"] { --filter-color: var(--yellow) }
+.admin-filter[data-accent="mint"] { --filter-color: var(--mint) }
+.admin-filter[data-accent="peach"] { --filter-color: var(--peach) }
+.admin-filter[aria-pressed="true"] { border-color: var(--ink); background: var(--filter-color); color: var(--ink) }
+.admin-recovery-filter.secondary {
+  inline-size: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: .875rem;
+  text-align: start;
+}
+.admin-recovery-filter .icon-tile { --icon-fill: var(--yellow); inline-size: 32px; block-size: 32px; border-radius: 8px }
+.admin-directory .admin-recovery-filter.secondary[aria-pressed="true"] { background: var(--amber-surface); color: var(--text) }
+@media (hover: hover) {
+  .admin-filter[aria-pressed="false"]:hover { background: var(--surface) }
+  .admin-user-actions .admin-reject.secondary:hover:not(:disabled) { background: var(--peach-panel); color: var(--ink) }
+}
+.admin-directory-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px }
+.admin-directory-header h2 { margin: 0; font-size: 1.25rem }
+.admin-search { position: relative; flex: 1 1 250px; max-inline-size: 400px }
+.admin-search svg { position: absolute; inset-inline-start: 12px; inset-block-start: 50%; translate: 0 -50%; pointer-events: none }
+.admin-search input[type="search"] { inline-size: 100%; min-inline-size: 0; padding-inline-start: 38px; background: var(--inset-surface) }
+.admin-list { margin-block: var(--space-3) 0; border-block-start: 1px solid var(--line) }
+.admin-list:empty { display: none }
+.admin-list .admin-user {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 10px;
+  overflow-wrap: anywhere;
+}
+.admin-list .admin-user[data-status="pending"] {
+  padding: 12px;
+  margin-block: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--inset-surface);
+}
 .admin-user-identity { display: flex; align-items: flex-start; gap: 10px; min-inline-size: 0 }
-.admin-user-identity > div { min-inline-size: 0 }
+.admin-user-copy { display: grid; gap: 2px; min-inline-size: 0 }
 .admin-avatar {
   flex: none;
   display: grid;
@@ -57,27 +89,42 @@
   color: var(--ink);
   font-weight: 850;
 }
-.admin-user-identity small, .admin-user-state small { color: var(--muted) }
-.admin-user-state { display: grid; justify-items: start; gap: 3px }
-.admin-user-state .status[data-state="pending"] {
+.admin-user small { color: var(--muted) }
+.admin-user-state .status {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  white-space: nowrap;
+  gap: 4px;
+  padding-inline: 6px;
+  font-size: .75rem;
 }
+.admin-user-dates {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: .875rem;
+}
+.admin-user-dates time { display: inline; font-size: inherit }
 .admin-user-actions, .admin-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.admin-user > button, .admin-user-actions { justify-self: end }
+.admin-user-actions { grid-column: 1 / -1 }
 .admin-user-actions button { padding-inline: 10px; font-size: .875rem }
-.admin-reset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border-radius: var(--radius-sm); background: var(--inset-surface) }
-.admin-reset p { margin: 0; color: var(--muted); font-size: .875rem }
+.admin-recovery-toggle svg { flex: none }
+.admin-recovery-toggle[aria-expanded="true"] svg:last-child { rotate: 180deg }
+.admin-reset {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--lavender-surface);
+}
+.admin-reset p { flex-basis: 100%; margin: 0; font-size: .875rem }
 .admin-reset input { flex: 1 1 220px; min-inline-size: 0 }
 .admin-pages { justify-content: space-between; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line) }
-@media (max-width: 720px) {
+@media (width < 720px) {
   .admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .admin-list .admin-user { grid-template-columns: minmax(0, 1fr) auto }
-  .admin-user > :is(button, .admin-user-actions) { grid-column: 1 / -1; justify-self: start }
-}
-@media (max-width: 420px) {
-  .admin-list .admin-user { grid-template-columns: minmax(0, 1fr) }
-  .admin-user-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
 }
