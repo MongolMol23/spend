@@ -4,7 +4,7 @@ import { supabase } from '../../data/supabase'
 import type { Database } from '../../data/database.types'
 import { Toast } from '../../ui/Toast'
 import type { Label } from '../../i18n/locales'
-import { Check, ChevronRight, KeyRound, Search, ShieldCheck, SlidersHorizontal, UsersRound } from 'lucide-react'
+import { Check, ChevronRight, Copy, KeyRound, Link2, Search, ShieldCheck, SlidersHorizontal, UserRound, UsersRound } from 'lucide-react'
 import { FeatureHeading } from '../../ui/FeatureHeading'
 import { LedgerEditor } from '../../ui/LedgerEditor'
 import './admin.css'
@@ -239,19 +239,28 @@ function AccountQueue() {
       <section className="panel admin-reset">
         <h2 id="admin-reset-title">{t('adminManageRecovery')}</h2>
         <div className="admin-reset-identity">
-          <strong><bdi>{managedName}</bdi></strong>
-          {managed.email && managed.email !== managedName && <small><bdi dir="ltr">{managed.email}</bdi></small>}
+          <span className="icon-tile" aria-hidden="true"><UserRound size={18} /></span>
+          <div className="admin-user-copy">
+            <strong><bdi>{managedName}</bdi></strong>
+            {managed.email && managed.email !== managedName && <small><bdi dir="ltr">{managed.email}</bdi></small>}
+          </div>
         </div>
-        <p>{t('manualRecoveryShareHint')}</p>
+        <p className="admin-reset-hint"><ShieldCheck size={18} aria-hidden="true" />{t('manualRecoveryShareHint')}</p>
         {resetLink?.id === managed.id &&
           <input aria-label={t('manualRecoveryLink')} dir="ltr" readOnly value={resetLink.url} onFocus={event => event.currentTarget.select()} />}
         <div className="admin-reset-actions">
           {resetLink?.id === managed.id ? <>
-            <button type="button" className="primary" onClick={() => void copyResetLink(resetLink.url)}>{t('manualRecoveryCopy')}</button>
+            <button type="button" className="primary" onClick={() => void copyResetLink(resetLink.url)}>
+              <Copy size={18} aria-hidden="true" />{t('manualRecoveryCopy')}
+            </button>
             <button type="button" className="secondary" disabled={busy} aria-busy={pending?.action === 'shared'}
-              onClick={() => void act(managed, 'shared')}>{t('manualRecoveryShared')}</button>
+              onClick={() => void act(managed, 'shared')}>
+              <Check size={18} aria-hidden="true" />{t('manualRecoveryShared')}
+            </button>
           </> : <button type="button" className="primary" disabled={busy} aria-busy={pending?.action === 'reset'}
-            onClick={() => void act(managed, 'reset')}>{t('manualRecoveryGenerate')}</button>}
+            onClick={() => void act(managed, 'reset')}>
+            <Link2 size={18} aria-hidden="true" />{t('manualRecoveryGenerate')}
+          </button>}
         </div>
         {notice && <Toast kind={notice === 'accountError' ? 'error' : 'success'} message={t(notice)} />}
       </section>
