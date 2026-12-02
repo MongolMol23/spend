@@ -4,16 +4,18 @@ import { supabase } from '../../data/supabase'
 import type { Database } from '../../data/database.types'
 import { Toast } from '../../ui/Toast'
 import type { Label } from '../../i18n/locales'
-import { Check, ChevronDown, Clock3, KeyRound, Search, ShieldCheck, UsersRound, X } from 'lucide-react'
+import { ChevronDown, KeyRound, Search, ShieldCheck, UsersRound } from 'lucide-react'
 import { FeatureHeading } from '../../ui/FeatureHeading'
+import { LedgerEditor } from '../../ui/LedgerEditor'
+import { Select } from '../../ui/Select'
 import './admin.css'
 
 type AccountRow = Database['public']['Functions']['spend_admin_users']['Returns'][number]
 const filters = [
-  { value: '', label: 'adminAllAccounts', icon: UsersRound, accent: 'lavender' },
-  { value: 'pending', label: 'adminPendingBadge', icon: Clock3, accent: 'amber' },
-  { value: 'approved', label: 'adminApproved', icon: Check, accent: 'mint' },
-  { value: 'rejected', label: 'adminRejected', icon: X, accent: 'peach' },
+  { value: '', label: 'adminAllStatuses' },
+  { value: 'pending', label: 'adminPendingBadge' },
+  { value: 'approved', label: 'adminApproved' },
+  { value: 'rejected', label: 'adminRejected' },
 ] as const
 const pageSize = 12
 
@@ -37,7 +39,8 @@ function AccountQueue() {
   const [rows, setRows] = useState<AccountRow[]>()
   const [failure, setFailure] = useState(false)
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('pending')
+  const [status, setStatus] = useState<string>()
+  const [recoveryView, setRecoveryView] = useState(false)
   const [managedId, setManagedId] = useState<string>()
   const [page, setPage] = useState(0)
   const [pending, setPending] = useState<{ id: string; action: string }>()
@@ -104,8 +107,12 @@ function AccountQueue() {
   if (failure) return <p>{t('adminAccessRequired')}</p>
   if (!rows) return <p role="status">{t('loading')}</p>
   const query = search.trim().toLowerCase()
-  const filtered = rows.filter(row => (!status || (status === 'recovery' ? requests.includes(row.id) : row.status === status))
+  const activeStatus = status ?? (rows.some(row => row.status === 'pending') ? 'pending' : '')
+  const filtered = rows.filter(row => (recoveryView ? row.status === 'approved' && requests.includes(row.id)
+    : !activeStatus || row.status === activeStatus)
     && [row.email, row.username, row.display_name].some(value => (value ?? '').toLowerCase().includes(query)))
+  const managed = recoveryView ? filtered.find(row => row.id === managedId) : undefined
+  const managedName = managed?.display_name ?? managed?.username ?? managed?.email
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'Africa/Cairo' })
   const number = new Intl.NumberFormat(i18n.language === 'ar' ? 'ar-EG' : 'en-EG')
   const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1))
@@ -122,87 +129,105 @@ function AccountQueue() {
     }
   }
 
-  return <section className="panel admin-directory">
-    <div className="admin-directory-header">
-      <h2>{t('adminDirectory')}</h2>
-      <div className="admin-search">
-        <Search size={17} aria-hidden="true" />
-        <input type="search" aria-label={t('adminSearch')} placeholder={t('adminSearch')} value={search}
-          onChange={event => {
-            if (event.target.value.trim() && !search.trim()) setStatus('')
-            setSearch(event.target.value)
-            setPage(0)
-          }} />
+  function changeView(recovery: boolean) {
+    if (recovery === recoveryView) return
+    setRecoveryView(recovery)
+    setSearch('')
+    setPage(0)
+  }
+
+  return <>
+    <div className="site-nav ledger-view-switch admin-views" role="group" aria-label={t('adminAccounts')}>
+      <button type="button" aria-pressed={!recoveryView} onClick={() => changeView(false)}>
+        <UsersRound size={18} aria-hidden="true" /><span>{t('adminAllAccounts')}</span>
+      </button>
+      <button type="button" aria-pressed={recoveryView} onClick={() => changeView(true)}>
+        <KeyRound size={18} aria-hidden="true" /><span>{t('manualRecoveryQueue')}</span>
+        {requests.length > 0 && <strong>{number.format(requests.length)}</strong>}
+      </button>
+    </div>
+    <section className="panel admin-directory" aria-label={t(recoveryView ? 'manualRecoveryQueue' : 'adminDirectory')}>
+      <div className="admin-directory-header">
+        <div className="admin-search">
+          <Search size={17} aria-hidden="true" />
+          <input type="search" aria-label={t('adminSearch')} placeholder={t('adminSearch')} value={search}
+            onChange={event => {
+              if (!recoveryView && event.target.value.trim() && !search.trim()) setStatus('')
+              setSearch(event.target.value)
+              setPage(0)
+            }} />
+        </div>
+        {!recoveryView && <Select aria-label={t('adminStatus')} value={activeStatus} onChange={event => {
+          setStatus(event.target.value)
+          setPage(0)
+        }}>
+          {filters.map(({ value, label }) => <option key={value} value={value}>
+            {t(label)} · {number.format(value ? rows.filter(row => row.status === value).length : rows.length)}
+          </option>)}
+        </Select>}
       </div>
-    </div>
-    <div className="admin-filters" role="group" aria-label={t('adminStatus')}>
-      {filters.map(({ value, label, icon: Icon, accent }) => <button key={value} type="button"
-        className="admin-filter" data-accent={accent} aria-pressed={status === value}
-        onClick={() => { setStatus(value); setPage(0) }}>
-        <Icon size={16} aria-hidden="true" /><span>{t(label)}</span>
-        <strong>{number.format(value ? rows.filter(row => row.status === value).length : rows.length)}</strong>
-      </button>)}
-    </div>
-    <button type="button" className="secondary admin-recovery-filter" aria-pressed={status === 'recovery'}
-      onClick={() => { setStatus('recovery'); setPage(0) }}>
-      <span className="icon-tile" aria-hidden="true"><KeyRound size={17} /></span>
-      <span>{t('manualRecoveryQueue')}</span>
-      <strong>{number.format(requests.length)}</strong>
-    </button>
-    {visible.length === 0 && <p className="empty-state">{t(status === 'pending' && !query ? 'adminQueueEmpty' : 'noItems')}</p>}
-    <ul className="ledger admin-list">
-      {visible.map(row => {
-        const name = row.display_name ?? row.username ?? row.email
-        const hasRecovery = row.status === 'approved' && requests.includes(row.id)
-        const expanded = hasRecovery && managedId === row.id
-        return <li className="admin-user" data-status={row.status} key={row.id}>
-          <div className="admin-user-identity">
-            <span className="admin-avatar" aria-hidden="true">{name ? Array.from(name)[0].toLocaleUpperCase() : '?'}</span>
-            <div className="admin-user-copy">
-              <strong><bdi>{name}</bdi></strong>
-              {row.username && <small><bdi dir="ltr">@{row.username}</bdi></small>}
-              {row.email && row.email !== name && <small><bdi dir="ltr">{row.email}</bdi></small>}
+      {visible.length === 0 && <p className="empty-state">{t(!query && recoveryView ? 'adminRecoveryEmpty'
+        : !query && activeStatus === 'pending' ? 'adminQueueEmpty' : 'noItems')}</p>}
+      <ul className="ledger admin-list">
+        {visible.map(row => {
+          const name = row.display_name ?? row.username ?? row.email
+          return <li className="admin-user" data-status={row.status} key={row.id}>
+            <div className="admin-user-identity">
+              <span className="admin-avatar" aria-hidden="true">{name ? Array.from(name)[0].toLocaleUpperCase() : '?'}</span>
+              <div className="admin-user-copy">
+                <strong><bdi>{name}</bdi></strong>
+                {row.username && <small><bdi dir="ltr">@{row.username}</bdi></small>}
+                {(recoveryView || !row.username) && row.email && row.email !== name && <small><bdi dir="ltr">{row.email}</bdi></small>}
+              </div>
             </div>
+            {recoveryView ? <button type="button" className="secondary admin-recovery-open" aria-haspopup="dialog"
+              onClick={() => { setNotice(undefined); setResetLink(undefined); setManagedId(row.id) }}>
+              <KeyRound size={16} aria-hidden="true" />{t('adminReviewRequest')}
+            </button> : <div className="admin-user-state">
+              <span className="status" data-state={row.status === 'approved' ? 'accepted' : row.status === 'rejected' ? 'declined' : 'pending'}>
+                {t(row.status === 'approved' ? 'adminApproved' : row.status === 'rejected' ? 'adminRejected' : 'adminPendingBadge')}
+              </span>
+            </div>}
+            {!recoveryView && <details className="admin-user-details">
+              <summary>{t('adminAccountDetails')}<ChevronDown size={14} aria-hidden="true" /></summary>
+              <div className="admin-user-dates">
+                {row.username && row.email && row.email !== name && <small><bdi dir="ltr">{row.email}</bdi></small>}
+                <small>{t('memberSince')} <time dateTime={row.created_at}>{date.format(new Date(row.created_at))}</time></small>
+                {row.reviewed_at && <small>{t('adminReviewed')} <time dateTime={row.reviewed_at}>{date.format(new Date(row.reviewed_at))}</time></small>}
+              </div>
+            </details>}
+            {!recoveryView && row.status === 'pending' && <div className="admin-user-actions">
+              <button className="primary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'approved'} onClick={() => void act(row, 'approved')}>{t('adminApprove')}</button>
+              <button className="secondary admin-reject" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'rejected'} onClick={() => void act(row, 'rejected')}>{t('adminReject')}</button>
+            </div>}
+        </li>})}
+      </ul>
+      {filtered.length > pageSize && <div className="admin-pages">
+        <button type="button" className="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t('adminPrevious')}</button>
+        <bdi>{number.format(start + 1)}–{number.format(start + visible.length)} / {number.format(filtered.length)}</bdi>
+        <button type="button" className="secondary" disabled={start + visible.length >= filtered.length} onClick={() => setPage(currentPage + 1)}>{t('adminNext')}</button>
+      </div>}
+      {!managed && notice && <Toast kind={notice === 'accountError' ? 'error' : 'success'}
+        message={t(notice)} />}
+    </section>
+    {managed && <LedgerEditor titleId="admin-reset-title" busy={busy}
+      onClose={() => { setManagedId(undefined); setResetLink(undefined); setNotice(undefined) }}>
+      <section className="panel admin-reset">
+        <h2 id="admin-reset-title">{t('adminManageRecovery')}</h2>
+        <strong><bdi>{managedName}</bdi></strong>
+        {managed.email && managed.email !== managedName && <small><bdi dir="ltr">{managed.email}</bdi></small>}
+        <p>{t('manualRecoveryShareHint')}</p>
+        {resetLink?.id === managed.id ? <>
+          <input aria-label={t('manualRecoveryLink')} dir="ltr" readOnly value={resetLink.url} onFocus={event => event.currentTarget.select()} />
+          <div className="admin-user-actions">
+            <button type="button" className="primary" onClick={() => void copyResetLink(resetLink.url)}>{t('manualRecoveryCopy')}</button>
+            <button type="button" className="secondary" disabled={busy} aria-busy={pending?.action === 'shared'}
+              onClick={() => void act(managed, 'shared')}>{t('manualRecoveryShared')}</button>
           </div>
-          <div className="admin-user-state">
-            <span className="status" data-state={row.status === 'approved' ? 'accepted' : row.status === 'rejected' ? 'declined' : 'pending'}>
-              {row.status === 'pending' && <Clock3 size={13} aria-hidden="true" />}
-              {t(row.status === 'approved' ? 'adminApproved' : row.status === 'rejected' ? 'adminRejected' : 'adminPendingBadge')}
-            </span>
-          </div>
-          <div className="admin-user-dates">
-            <small>{t('memberSince')} <time dateTime={row.created_at}>{date.format(new Date(row.created_at))}</time></small>
-            {row.reviewed_at && <small>{t('adminReviewed')} <time dateTime={row.reviewed_at}>{date.format(new Date(row.reviewed_at))}</time></small>}
-          </div>
-          {row.status === 'pending' && <div className="admin-user-actions">
-            <button className="primary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'approved'} onClick={() => void act(row, 'approved')}>{t('adminApprove')}</button>
-            <button className="secondary admin-reject" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'rejected'} onClick={() => void act(row, 'rejected')}>{t('adminReject')}</button>
-          </div>}
-          {hasRecovery && <div className="admin-user-actions">
-            <button type="button" className="secondary admin-recovery-toggle" aria-expanded={expanded}
-              onClick={() => { setResetLink(undefined); setManagedId(expanded ? undefined : row.id) }}>
-              <KeyRound size={16} aria-hidden="true" />{t('adminManageRecovery')}
-              <ChevronDown size={15} aria-hidden="true" />
-            </button>
-          </div>}
-          {expanded && <div className="admin-reset">
-            <p>{t('manualRecoveryShareHint')}</p>
-            {resetLink?.id === row.id ? <>
-              <input aria-label={t('manualRecoveryLink')} dir="ltr" readOnly value={resetLink.url} onFocus={event => event.currentTarget.select()} />
-              <button type="button" className="secondary" onClick={() => void copyResetLink(resetLink.url)}>{t('manualRecoveryCopy')}</button>
-              <button type="button" className="secondary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'shared'} onClick={() => void act(row, 'shared')}>{t('manualRecoveryShared')}</button>
-            </> : <button type="button" className="primary" disabled={busy} aria-busy={pending?.id === row.id && pending.action === 'reset'} onClick={() => void act(row, 'reset')}>
-              {t('manualRecoveryGenerate')}
-            </button>}
-          </div>}
-      </li>})}
-    </ul>
-    {filtered.length > pageSize && <div className="admin-pages">
-      <button type="button" className="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t('adminPrevious')}</button>
-      <bdi>{number.format(start + 1)}–{number.format(start + visible.length)} / {number.format(filtered.length)}</bdi>
-      <button type="button" className="secondary" disabled={start + visible.length >= filtered.length} onClick={() => setPage(currentPage + 1)}>{t('adminNext')}</button>
-    </div>}
-    {notice && <Toast kind={notice === 'accountError' ? 'error' : 'success'}
-      message={t(notice)} />}
-  </section>
+        </> : <button type="button" className="primary" disabled={busy} aria-busy={pending?.action === 'reset'}
+          onClick={() => void act(managed, 'reset')}>{t('manualRecoveryGenerate')}</button>}
+        {notice && <Toast kind={notice === 'accountError' ? 'error' : 'success'} message={t(notice)} />}
+      </section>
+    </LedgerEditor>}
+  </>
 }
