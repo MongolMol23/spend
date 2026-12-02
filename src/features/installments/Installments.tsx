@@ -103,7 +103,8 @@ function InstallmentWorkspace({ client, owner }: { client: InstallmentClient; ow
           archiveError={samePlan && mutation.variables?.kind === 'archive' ? error : undefined} />
         : <section className="panel"><p>{t('installmentMissing')}</p><Link className="secondary" to="/installments">{t('installmentBack')}</Link></section>)}
       {!id && <section className="panel debt-list installment-list">
-        {list.data?.length !== 0 && <LedgerHeading title={t('installmentActive')} action={t('installmentAdd')} busy={mutation.isPending} onAdd={addPlan} />}
+        {list.data?.length !== 0 && <LedgerHeading title={t('installmentActive')} action={t('installmentAdd')} iconOnly
+          busy={mutation.isPending} onAdd={addPlan} />}
         {list.isPending && <p className="loading-state" role="status">{t('loading')}</p>}
         {list.isError && <><Toast message={t('failed')} />
           <button type="button" className="secondary" disabled={list.isFetching} aria-busy={list.isFetching} onClick={() => void list.refetch()}>{t('retry')}</button></>}

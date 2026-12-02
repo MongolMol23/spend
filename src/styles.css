@@ -578,6 +578,7 @@ dialog .app-toast {
   margin-block-end: var(--space-3);
 }
 .ledger-heading h2 { margin: 0; }
+.ledger-heading .ledger-heading-icon { flex: none; inline-size: 44px; min-block-size: 44px; padding: 0 }
 .ledger-editor {
   inline-size: min(38rem, 100% - 2 * var(--gutter));
   max-block-size: calc(100dvh - 2 * var(--gutter));

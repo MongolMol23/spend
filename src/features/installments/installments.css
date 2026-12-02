@@ -29,6 +29,7 @@
 .installment-list .debt-avatar {
   background: var(--amber-panel);
 }
+.installment-list .ledger-heading h2 { flex: 1 1 0; min-inline-size: 0; overflow-wrap: anywhere }
 
 .installment-detail .debt-back,
 .installment-detail .installment-icon-action {

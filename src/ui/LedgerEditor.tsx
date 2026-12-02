@@ -3,18 +3,20 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-export function LedgerHeading({ title, action, onAdd, busy, summary }: {
+export function LedgerHeading({ title, action, onAdd, busy, summary, iconOnly = false }: {
   title: string
   action: string
   onAdd: () => void
   busy: boolean
   summary?: ReactNode
+  iconOnly?: boolean
 }) {
   return <div className="ledger-heading">
     <h2>{title}</h2>
     {summary}
-    <button type="button" className="primary" disabled={busy} onClick={onAdd}>
-      <Plus size={18} aria-hidden="true" />{action}
+    <button type="button" className={iconOnly ? 'primary ledger-heading-icon' : 'primary'} disabled={busy}
+      aria-label={iconOnly ? action : undefined} title={iconOnly ? action : undefined} onClick={onAdd}>
+      <Plus size={18} aria-hidden="true" />{!iconOnly && action}
     </button>
   </div>
 }
