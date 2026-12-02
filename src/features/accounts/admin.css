@@ -46,7 +46,12 @@
   padding-inline-start: 34px;
   background: var(--inset-surface);
 }
-.admin-directory-header select { font-size: .8125rem }
+.admin-status-trigger.secondary {
+  inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+}
+.admin-status-trigger.secondary[data-active="true"] { --button-fill: var(--lavender); --button-text: var(--ink) }
 .admin-list { margin-block: var(--space-3) 0; border-block-start: 1px solid var(--line) }
 .admin-list:empty { display: none }
 .admin-list .admin-user {
@@ -58,7 +63,7 @@
 }
 .admin-user-identity { display: flex; align-items: center; gap: 10px; min-inline-size: 0 }
 .admin-user-copy { display: grid; gap: 1px; min-inline-size: 0 }
-.admin-user-copy small, .admin-user-dates, .admin-reset small { color: var(--muted) }
+.admin-user-copy small, .admin-details-data dt, .admin-reset small { color: var(--muted) }
 .admin-avatar {
   flex: none;
   display: grid;
@@ -71,20 +76,59 @@
   color: var(--ink);
   font-weight: 850;
 }
-.admin-user-state .status { padding-inline: 7px; font-size: .75rem; text-align: center }
-.admin-user-details { grid-column: 1 / -1; margin-inline-start: 50px; justify-self: start }
-.admin-user-details summary {
-  display: inline-flex;
+.admin-account-status { padding-inline: 7px; font-size: .75rem; text-align: center }
+.admin-account-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 5px;
-  color: var(--link);
-  font-size: .8125rem;
-  font-weight: 700;
+  gap: 7px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
-.admin-user-details summary::-webkit-details-marker { display: none }
-.admin-user-details[open] summary svg { rotate: 180deg }
-.admin-user-dates { display: grid; gap: 2px; padding-block-end: 6px }
-.admin-user-dates time { display: inline; font-size: inherit }
+.admin-account-row:dir(rtl) > svg { scale: -1 1 }
+.admin-status-panel h2, .admin-details-panel h2 { margin-block: 0 14px }
+.admin-status-options { display: grid; gap: 5px }
+.admin-status-options button {
+  display: grid;
+  grid-template-columns: 1fr auto 17px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--inset-surface);
+  text-align: start;
+}
+.admin-status-options bdi {
+  min-inline-size: 28px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  font-weight: 750;
+}
+.admin-status-options button[aria-pressed="true"] { border-color: var(--ink); background: var(--mint); color: var(--ink) }
+.admin-details-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere }
+.admin-details-data {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--inset-surface);
+}
+.admin-details-data > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding-block: 7px }
+.admin-details-data > div + div { border-block-start: 1px solid var(--line) }
+.admin-details-data dt { font-size: .8125rem }
+.admin-details-data dd { margin: 0; font-weight: 700; overflow-wrap: anywhere }
 .admin-user-actions, .admin-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 .admin-user-actions { grid-column: 1 / -1 }
 .admin-user-actions button, .admin-recovery-open.secondary { padding-inline: 8px; font-size: .8125rem }
@@ -95,11 +139,10 @@
 .admin-reset input { min-inline-size: 0; inline-size: 100% }
 .admin-pages { justify-content: space-between; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line) }
 @media (hover: hover) {
+  .admin-account-row:hover, .admin-status-options button[aria-pressed="false"]:hover { background: var(--inset-surface) }
   .admin-user-actions .admin-reject.secondary:hover:not(:disabled) { background: var(--peach-panel); color: var(--ink) }
 }
 @media (width < 380px) {
-  .admin-directory-header { grid-template-columns: minmax(0, 1fr) }
-  .admin-directory-header .select-control { justify-self: start; max-inline-size: 100% }
   .admin-views > button { grid-template-columns: auto minmax(0, max-content) auto; gap: 3px; font-size: .8125rem }
   .admin-recovery-open.secondary { grid-column: 1 / -1; justify-self: start; margin-inline-start: 50px }
 }
